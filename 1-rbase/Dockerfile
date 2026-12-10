@@ -8,8 +8,8 @@ FROM docker.io/ubuntu:${UBUNTU_CODENAME}
 
 ARG UBUNTU_CODENAME
 ARG R_VERSION=4.6.1
-ARG CRAN_CHECKPOINT_BINARY=https://packagemanager.posit.co/cran/__linux__/noble/2026-08-10
-ARG CRAN_CHECKPOINT_SOURCE=https://packagemanager.posit.co/cran/2026-08-10
+ARG CRAN_CHECKPOINT_BINARY=https://packagemanager.posit.co/cran/__linux__/noble/2026-12-09
+ARG CRAN_CHECKPOINT_SOURCE=https://packagemanager.posit.co/cran/2026-12-09
 
 ARG AIRFLOW_UID=50000
 ARG AIRFLOW_GID=50000
@@ -617,10 +617,12 @@ RUN R -e "pkgs <- c('csalert','csdata','csdb','csmaps','csstyle','cstidy','cstim
     if (length(bad)) stop('cs* install failed or wrong version: ', paste(sprintf('%s want=%s got=%s', bad, want[bad], got[bad]), collapse='; ')); \
     print(data.frame(package = pkgs, version = unname(got)))"
 
-# plnr comes from a newer CRAN snapshot than the checkpoint. Added 2026-10-02.
+# plnr came from a newer CRAN snapshot than the checkpoint. Added 2026-10-02.
+# Since 2026-12-10 the checkpoint holds plnr 2026.9.23 as well, so this layer
+# installs the same version again and only keeps the assertion.
 #
-# The checkpoint that the build workflow passes in is the 2026-08-10 snapshot.
-# It holds plnr 2025.11.22. In that version Plan$add_analysis_from_list() reads
+# Until 2026-12-10 the build workflow passed in the 2026-08-10 snapshot.
+# It held plnr 2025.11.22. In that version Plan$add_analysis_from_list() reads
 # names(df), and df silently resolves to the function stats::df. plnr 2026.9.23
 # fixes it. A newer checkpoint would change most CRAN packages, so this layer
 # replaces plnr alone.
