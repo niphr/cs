@@ -625,8 +625,6 @@ RUN R -e "pkgs <- c('csalert','csdata','csdb','csmaps','csstyle','cstidy','cstim
     if (length(bad)) stop('r-universe install failed or wrong version: ', paste(sprintf('%s want=%s got=%s', bad, want[bad], got[bad]), collapse='; ')); \
     print(data.frame(package = pkgs, version = unname(got)))"
 
-RUN R -e "devtools::install_github(\"papadopoulos-lab/swereg\", upgrade=\"never\", auth_token = \"$GITHUB_PAT\")"
-
 ####################
 # Extra R packages #
 ####################
