@@ -1,5 +1,5 @@
 # The Ubuntu release of the base image. The R .deb, the Microsoft repo, the
-# r-universe and the plnr snapshot follow it; apt package names and the Python
+# r-universes follow it; apt package names and the Python
 # version below do not. CRAN_CHECKPOINT_BINARY comes from the workflow on main
 # and names the release in its path; the check below stops the build when it
 # names another one.
@@ -564,7 +564,7 @@ RUN install2.r --error --skipinstalled -n 4 \
 #
 # Assert that every package named in the install2.r block above is installed.
 # Keep this list in step when adding or removing a package there.
-RUN R -e "pkgs <- c('ClustOfVar','DescTools','EnvStats','EpiEstim','Formula','GPArotation','GeneNet','HDInterval','Hmisc','ISOweek','Matrix','MatrixModels','PxWebApiData','R.oo','R.utils','RColorBrewer','RMariaDB','RMySQL','RODBC','RPostgres','RcppProgress','RcppRoll','S7','TTR','XML','arm','bayestestR','bibtex','blastula','blogdown','bookdown','brew','caret','corpcor','corrr','cowplot','cranlogs','data.table','dbplyr','directlabels','distill','dlnm','dlstats','doFuture','doSNOW','drat','drc','egg','encryptr','epikit','epitrix','evaluate','fancycut','flextable','foreach','forecast','fracdiff','fst','future','future.apply','future.callr','gdtools','geojsonio','ggdendro','ggnewscale','ggpubr','ggrepel','ggsurvfit','ggthemes','ggvis','gh','git2r','glm2','glmnet','glmnetUtils','globals','gmailr','gower','gt','gtsummary','hexSticker','htmlTable','htmltools','httpuv','huxtable','ineq','influenceR','janitor','kableExtra','keras','knitcitations','knitr','labeling','languageserver','learnr','lemon','listenv','lme4','lmtest','lobstr','lomb','magick','mapproj','matrixStats','mclust','mem','memoise','merTools','mice','miniCRAN','missRanger','multcomp','munsell','mvmeta','ncdf4','odbc','officer','openxlsx','org','packrat','pacman','pak','pander','pbapply','pbmcapply','pbs','pinp','pkgdown','plnr','plumber','pomp','pool','postcards','ppcor','precommit','processx','profvis','progressr','pscl','qs2','quantmod','quarto','readtext','reticulate','rio','rjtools','rmapshaper','rmarkdown','rms','roxygen2','rsvg','rticles','samplingbook','scholar','selectiveInference','shiny','shinyBS','shinycssloaders','shinydashboard','skimr','sortable','splitstackshape','staplr','styler','surveillance','survey','survminer','svglite','table1','tableHTML','tensorflow','testthat','tidymodels','tidyverse','timeDate','tseries','units','urca','uuid','writexl','xgboost','xlsx','xts','yaml','yesno'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]; if (length(miss)) stop('install2.r did not install: ', paste(miss, collapse = ', ')); cat(length(pkgs), 'requested packages all present\n')"
+RUN R -e "pkgs <- c('ClustOfVar','DescTools','EnvStats','EpiEstim','Formula','GPArotation','GeneNet','HDInterval','Hmisc','ISOweek','Matrix','MatrixModels','PxWebApiData','R.oo','R.utils','RColorBrewer','RMariaDB','RMySQL','RODBC','RPostgres','RcppProgress','RcppRoll','S7','TTR','XML','arm','bayestestR','bibtex','blastula','blogdown','bookdown','brew','caret','corpcor','corrr','cowplot','cranlogs','data.table','dbplyr','directlabels','distill','dlnm','dlstats','doFuture','doSNOW','drat','drc','egg','encryptr','epikit','epitrix','evaluate','fancycut','flextable','foreach','forecast','fracdiff','fst','future','future.apply','future.callr','gdtools','geojsonio','ggdendro','ggnewscale','ggpubr','ggrepel','ggsurvfit','ggthemes','ggvis','gh','git2r','glm2','glmnet','glmnetUtils','globals','gmailr','gower','gt','gtsummary','hexSticker','htmlTable','htmltools','httpuv','huxtable','ineq','influenceR','janitor','kableExtra','keras','knitcitations','knitr','labeling','languageserver','learnr','lemon','listenv','lme4','lmtest','lobstr','lomb','magick','mapproj','matrixStats','mclust','mem','memoise','merTools','mice','miniCRAN','missRanger','multcomp','munsell','mvmeta','ncdf4','odbc','officer','openxlsx','packrat','pacman','pak','pander','pbapply','pbmcapply','pbs','pinp','pkgdown','plumber','pomp','pool','postcards','ppcor','precommit','processx','profvis','progressr','pscl','qs2','quantmod','quarto','readtext','reticulate','rio','rjtools','rmapshaper','rmarkdown','rms','roxygen2','rsvg','rticles','samplingbook','scholar','selectiveInference','shiny','shinyBS','shinycssloaders','shinydashboard','skimr','sortable','splitstackshape','staplr','styler','surveillance','survey','survminer','svglite','table1','tableHTML','tensorflow','testthat','tidymodels','tidyverse','timeDate','tseries','units','urca','uuid','writexl','xgboost','xlsx','xts','yaml','yesno'); miss <- pkgs[!vapply(pkgs, requireNamespace, logical(1), quietly = TRUE)]; if (length(miss)) stop('install2.r did not install: ', paste(miss, collapse = ', ')); cat(length(pkgs), 'requested packages all present\n')"
 
 # rstanarm
 RUN R -e "install.packages('rstanarm')"
@@ -587,8 +587,10 @@ RUN R -e "install.packages('rstanarm')"
 # cstidy and csalert: zero references, not in any DESCRIPTION, and not in
 # loadedNamespaces() after norsyss.cs9 loads.
 
-# The cs* packages come from the niphr r-universe, which serves prebuilt Linux
-# binaries for this distribution and R version. Two reasons over install_github:
+# The cs* packages come from the niphr r-universe, and plnr and org from the
+# raubreywhite r-universe. Both serve prebuilt Linux binaries for this
+# distribution and R version. plnr and org are not in the install2.r blocks, so
+# the CRAN checkpoint never installs them. Two reasons over install_github:
 # the packages need no compilation, and the four without an install_github line
 # here were silently pinned to whatever the CRAN checkpoint held. On 2026-08-13
 # that was csutil 2023.4.25, csalert 2024.6.24, csmaps 2025.8.21 and csdata
@@ -607,46 +609,21 @@ RUN R -e "install.packages('rstanarm')"
 # WARNING, so R exits 0 and the layer goes green. Assert afterwards instead:
 # every package MUST load, and its installed version MUST equal the version the
 # universe offers. That fails the build on an outage, on a partial install, and
-# on a silent downgrade to the older CRAN checkpoint copy.
-RUN R -e "pkgs <- c('csalert','csdata','csdb','csmaps','csstyle','cstidy','cstime','csutil','cs9','cs9example'); \
-    uni <- sprintf('https://niphr.r-universe.dev/bin/linux/${UBUNTU_CODENAME}/%s', getRversion()[,1:2]); \
+# on a silent downgrade to the older CRAN checkpoint copy. Compare with
+# package_version(), because org 2026.12.01 reads back as 2026.12.1.
+#
+# Until 2026-12-10 plnr came from a Posit Package Manager snapshot in a layer of
+# its own, because plnr 2025.11.22 in the CRAN checkpoint had a defect.
+RUN R -e "pkgs <- c('csalert','csdata','csdb','csmaps','csstyle','cstidy','cstime','csutil','cs9','cs9example','plnr','org'); \
+    uni <- sprintf('https://%s.r-universe.dev/bin/linux/${UBUNTU_CODENAME}/%s', c('niphr','raubreywhite'), getRversion()[,1:2]); \
     want <- available.packages(repos = uni)[pkgs, 'Version']; \
     install.packages(pkgs, repos = c(uni, getOption('repos'))); \
     got <- sapply(pkgs, function(p) tryCatch(as.character(packageVersion(p)), error = function(e) NA_character_)); \
-    bad <- pkgs[is.na(got) | got != want]; \
-    if (length(bad)) stop('cs* install failed or wrong version: ', paste(sprintf('%s want=%s got=%s', bad, want[bad], got[bad]), collapse='; ')); \
+    ok <- !is.na(got) & !is.na(want); \
+    ok[ok] <- package_version(got[ok]) == package_version(want[ok]); \
+    bad <- pkgs[!ok]; \
+    if (length(bad)) stop('r-universe install failed or wrong version: ', paste(sprintf('%s want=%s got=%s', bad, want[bad], got[bad]), collapse='; ')); \
     print(data.frame(package = pkgs, version = unname(got)))"
-
-# plnr came from a newer CRAN snapshot than the checkpoint. Added 2026-10-02.
-# Since 2026-12-10 the checkpoint holds plnr 2026.9.23 as well, so this layer
-# installs the same version again and only keeps the assertion.
-#
-# Until 2026-12-10 the build workflow passed in the 2026-08-10 snapshot.
-# It held plnr 2025.11.22. In that version Plan$add_analysis_from_list() reads
-# names(df), and df silently resolves to the function stats::df. plnr 2026.9.23
-# fixes it. A newer checkpoint would change most CRAN packages, so this layer
-# replaces plnr alone.
-#
-# The source is the Posit Package Manager snapshot of 2026-10-01 for this release. It
-# serves a prebuilt binary for this R version, from the same host as the
-# checkpoint. A dated snapshot keeps the layer reproducible; latest would not.
-# dependencies = FALSE keeps every plnr dependency at its checkpoint version.
-# On 2026-10-02 the checkpoint held every package in the plnr 2026.9.23 Imports,
-# and that field sets no minimum version.
-#
-# Keep this layer after every layer that can install plnr from the checkpoint.
-#
-# install.packages() reports a failed download or an unreachable repository as
-# a WARNING, so R exits 0 and the layer goes green with the old plnr. Assert
-# afterwards instead: plnr MUST be 2026.9.23 or newer, it MUST load, and exactly
-# one copy MUST exist across .libPaths(), so no old copy can shadow it.
-RUN R -e "install.packages('plnr', repos = 'https://packagemanager.posit.co/cran/__linux__/${UBUNTU_CODENAME}/2026-10-01', dependencies = FALSE); \
-    got <- tryCatch(as.character(packageVersion('plnr')), error = function(e) NA_character_); \
-    if (is.na(got) || package_version(got) < '2026.9.23') stop('plnr install failed or too old: want >= 2026.9.23, got ', got); \
-    n <- sum(dir.exists(file.path(.libPaths(), 'plnr'))); \
-    if (n != 1) stop('expected exactly one plnr across .libPaths(), found ', n, ': ', paste(.libPaths(), collapse = ' ')); \
-    invisible(loadNamespace('plnr')); \
-    cat('plnr', got, 'installed and loads\n')"
 
 RUN R -e "devtools::install_github(\"papadopoulos-lab/swereg\", upgrade=\"never\", auth_token = \"$GITHUB_PAT\")"
 
